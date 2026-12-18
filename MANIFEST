@@ -41,6 +41,8 @@ docs/endpoint.md
 docs/evidence.md
 docs/export-import.md
 docs/files.md
+docs/grafana.md
+docs/grafana/dashboard.json
 docs/install.md
 docs/instances.md
 docs/inventory-types.md

@@ -100,6 +100,8 @@ quick setup. These go into detail.
 - [Evidence](evidence.md) :: One signed, hashed document of what is known
   of a set of instances, for auditors.
 - [LibreNMS](librenms.md) :: Fleet counts to graph and alert on.
+- [Grafana](grafana.md) :: Reading the database from Grafana, with an
+  example dashboard.
 - [Export and Import](export-import.md) :: Keeping the setup in git.
 
 The agent is documented in its own dist, under

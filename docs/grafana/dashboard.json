@@ -1,0 +1,1115 @@
+{
+   "annotations" : {
+      "list" : []
+   },
+   "editable" : true,
+   "panels" : [
+      {
+         "collapsed" : false,
+         "gridPos" : {
+            "h" : 1,
+            "w" : 24,
+            "x" : 0,
+            "y" : 0
+         },
+         "id" : 1,
+         "panels" : [],
+         "title" : "Instances",
+         "type" : "row"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : [
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "never"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "orange",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "offline"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "red",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "online"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "green",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "paused"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "blue",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               }
+            ]
+         },
+         "gridPos" : {
+            "h" : 6,
+            "w" : 8,
+            "x" : 0,
+            "y" : 1
+         },
+         "id" : 2,
+         "options" : {
+            "colorMode" : "background",
+            "graphMode" : "none",
+            "justifyMode" : "auto",
+            "orientation" : "horizontal",
+            "reduceOptions" : {
+               "calcs" : [
+                  "lastNotNull"
+               ],
+               "fields" : "",
+               "values" : false
+            },
+            "textMode" : "value_and_name"
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT\n  count(*) FILTER (WHERE i.lastseen >= now() - interval '600 seconds') AS online,\n  count(*) FILTER (WHERE i.lastseen <  now() - interval '600 seconds') AS offline,\n  count(*) FILTER (WHERE i.lastseen IS NULL) AS never,\n  count(*) FILTER (WHERE i.paused) AS paused\nFROM instances i JOIN slugs s ON s.id = i.slug_id\nWHERE s.name IN ($slug)\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Instance status",
+         "type" : "stat"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : []
+         },
+         "gridPos" : {
+            "h" : 6,
+            "w" : 16,
+            "x" : 8,
+            "y" : 1
+         },
+         "id" : 3,
+         "options" : {
+            "cellHeight" : "sm",
+            "showHeader" : true
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT i.name, i.hostname, g.name AS \"group\",\n       CASE WHEN i.lastseen IS NULL THEN 'never' ELSE 'offline' END AS status,\n       i.lastseen, now() - i.lastseen AS silent_for, i.paused, i.agent_version\nFROM instances i\nJOIN slugs s ON s.id = i.slug_id\nJOIN groups g ON g.id = i.group_id\nWHERE (i.lastseen IS NULL OR i.lastseen < now() - interval '600 seconds')\n  AND s.name IN ($slug)\nORDER BY i.lastseen NULLS FIRST\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Offline and never seen instances",
+         "type" : "table"
+      },
+      {
+         "collapsed" : false,
+         "gridPos" : {
+            "h" : 1,
+            "w" : 24,
+            "x" : 0,
+            "y" : 7
+         },
+         "id" : 4,
+         "panels" : [],
+         "title" : "Sneck",
+         "type" : "row"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : [
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "alerting"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "red",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "clean"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "green",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               }
+            ]
+         },
+         "gridPos" : {
+            "h" : 6,
+            "w" : 6,
+            "x" : 0,
+            "y" : 8
+         },
+         "id" : 5,
+         "options" : {
+            "colorMode" : "background",
+            "graphMode" : "none",
+            "justifyMode" : "auto",
+            "orientation" : "horizontal",
+            "reduceOptions" : {
+               "calcs" : [
+                  "lastNotNull"
+               ],
+               "fields" : "",
+               "values" : false
+            },
+            "textMode" : "value_and_name"
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT count(*) FILTER (WHERE ss.alert) AS alerting,\n       count(*) FILTER (WHERE NOT ss.alert) AS clean\nFROM sneck_status ss\nJOIN instances i ON i.id = ss.instance_id\nJOIN slugs s ON s.id = i.slug_id\nWHERE s.name IN ($slug)\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Instances alerting",
+         "type" : "stat"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {
+               "min" : 0
+            },
+            "overrides" : [
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "critical"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "red",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "errored"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "orange",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "ok"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "green",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "unknown"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "purple",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "warning"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "yellow",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               }
+            ]
+         },
+         "gridPos" : {
+            "h" : 6,
+            "w" : 6,
+            "x" : 6,
+            "y" : 8
+         },
+         "id" : 6,
+         "options" : {
+            "displayMode" : "basic",
+            "orientation" : "horizontal",
+            "reduceOptions" : {
+               "calcs" : [
+                  "lastNotNull"
+               ],
+               "fields" : "",
+               "values" : false
+            },
+            "showUnfilled" : true
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT sum(ss.ok) AS ok, sum(ss.warning) AS warning, sum(ss.critical) AS critical,\n       sum(ss.unknown) AS unknown, sum(ss.errored) AS errored\nFROM sneck_status ss\nJOIN instances i ON i.id = ss.instance_id\nJOIN slugs s ON s.id = i.slug_id\nWHERE s.name IN ($slug)\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Check states",
+         "type" : "bargauge"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : []
+         },
+         "gridPos" : {
+            "h" : 6,
+            "w" : 12,
+            "x" : 12,
+            "y" : 8
+         },
+         "id" : 7,
+         "options" : {
+            "cellHeight" : "sm",
+            "showHeader" : true
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT i.name, ss.received_at, now() - ss.received_at AS age\nFROM sneck_status ss\nJOIN instances i ON i.id = ss.instance_id\nJOIN slugs s ON s.id = i.slug_id\nWHERE ss.received_at < now() - interval '90000 seconds'\n  AND i.lastseen >= now() - interval '600 seconds'\n  AND s.name IN ($slug)\nORDER BY ss.received_at\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Stale sneck reports (online, none within sneck_stale)",
+         "type" : "table"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : [
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "state"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "custom.cellOptions",
+                        "value" : {
+                           "type" : "color-background"
+                        }
+                     },
+                     {
+                        "id" : "mappings",
+                        "value" : [
+                           {
+                              "options" : {
+                                 "critical" : {
+                                    "color" : "red",
+                                    "index" : 1
+                                 },
+                                 "errored" : {
+                                    "color" : "orange",
+                                    "index" : 3
+                                 },
+                                 "unknown" : {
+                                    "color" : "purple",
+                                    "index" : 2
+                                 },
+                                 "warning" : {
+                                    "color" : "yellow",
+                                    "index" : 0
+                                 }
+                              },
+                              "type" : "value"
+                           }
+                        ]
+                     }
+                  ]
+               }
+            ]
+         },
+         "gridPos" : {
+            "h" : 9,
+            "w" : 24,
+            "x" : 0,
+            "y" : 14
+         },
+         "id" : 8,
+         "options" : {
+            "cellHeight" : "sm",
+            "showHeader" : true
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT i.name AS instance, c.name AS \"check\", c.state, c.output, c.error,\n       c.last_seen, now() - c.mtime AS in_state_for\nFROM sneck_checks c\nJOIN instances i ON i.id = c.instance_id\nJOIN slugs s ON s.id = i.slug_id\nWHERE c.present AND c.state <> 'ok' AND s.name IN ($slug)\nORDER BY array_position(enum_range(NULL::check_state), c.state) DESC, c.last_seen DESC\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Failing checks",
+         "type" : "table"
+      },
+      {
+         "collapsed" : false,
+         "gridPos" : {
+            "h" : 1,
+            "w" : 24,
+            "x" : 0,
+            "y" : 23
+         },
+         "id" : 9,
+         "panels" : [],
+         "title" : "SSL certificates",
+         "type" : "row"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : [
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "expired"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "red",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "within_30d"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "yellow",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "within_7d"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "orange",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               }
+            ]
+         },
+         "gridPos" : {
+            "h" : 6,
+            "w" : 8,
+            "x" : 0,
+            "y" : 24
+         },
+         "id" : 10,
+         "options" : {
+            "colorMode" : "background",
+            "graphMode" : "none",
+            "justifyMode" : "auto",
+            "orientation" : "horizontal",
+            "reduceOptions" : {
+               "calcs" : [
+                  "lastNotNull"
+               ],
+               "fields" : "",
+               "values" : false
+            },
+            "textMode" : "value_and_name"
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT\n  count(*) FILTER (WHERE c.not_after::timestamptz < now()) AS expired,\n  count(*) FILTER (WHERE c.not_after::timestamptz >= now()\n                     AND c.not_after::timestamptz < now() + interval '7 days') AS within_7d,\n  count(*) FILTER (WHERE c.not_after::timestamptz >= now() + interval '7 days'\n                     AND c.not_after::timestamptz < now() + interval '30 days') AS within_30d\nFROM invarea_certificates c\nJOIN instances i ON i.id = c.instance_id\nJOIN slugs s ON s.id = i.slug_id\n\nWHERE c.present AND c.error IS NULL AND NOT c.ca AND s.name IN ($slug)\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Certificate expiry",
+         "type" : "stat"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : []
+         },
+         "gridPos" : {
+            "h" : 6,
+            "w" : 16,
+            "x" : 8,
+            "y" : 24
+         },
+         "id" : 11,
+         "options" : {
+            "cellHeight" : "sm",
+            "showHeader" : true
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT i.name AS instance, c.path, c.sources, c.error, c.last_seen\nFROM invarea_certificates c\nJOIN instances i ON i.id = c.instance_id\nJOIN slugs s ON s.id = i.slug_id\n\nWHERE c.present AND c.error IS NOT NULL AND s.name IN ($slug)\nORDER BY i.name, c.path\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Unreadable certificates",
+         "type" : "table"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : [
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "days_left"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "custom.cellOptions",
+                        "value" : {
+                           "type" : "color-background"
+                        }
+                     },
+                     {
+                        "id" : "thresholds",
+                        "value" : {
+                           "mode" : "absolute",
+                           "steps" : [
+                              {
+                                 "color" : "red",
+                                 "value" : null
+                              },
+                              {
+                                 "color" : "orange",
+                                 "value" : 0
+                              },
+                              {
+                                 "color" : "yellow",
+                                 "value" : 7
+                              },
+                              {
+                                 "color" : "green",
+                                 "value" : 30
+                              }
+                           ]
+                        }
+                     }
+                  ]
+               }
+            ]
+         },
+         "gridPos" : {
+            "h" : 12,
+            "w" : 24,
+            "x" : 0,
+            "y" : 30
+         },
+         "id" : 12,
+         "options" : {
+            "cellHeight" : "sm",
+            "showHeader" : true
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT i.name AS instance, c.common_name, c.sans, c.issuer, c.path, c.sources,\n       c.not_after::timestamptz AS expires,\n       round(extract(epoch FROM c.not_after::timestamptz - now()) / 86400, 1) AS days_left,\n       CASE\n         WHEN c.not_after::timestamptz < now() THEN 'expired'\n         WHEN c.not_after::timestamptz < now() + interval '7 days' THEN 'critical'\n         WHEN c.not_after::timestamptz < now() + interval '30 days' THEN 'warning'\n         ELSE 'ok'\n       END AS status,\n       c.self_signed, c.key_type, c.key_bits\nFROM invarea_certificates c\nJOIN instances i ON i.id = c.instance_id\nJOIN slugs s ON s.id = i.slug_id\n\nWHERE c.present AND c.error IS NULL AND NOT c.ca AND s.name IN ($slug)\nORDER BY c.not_after::timestamptz ASC\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Certificates by expiry",
+         "type" : "table"
+      },
+      {
+         "collapsed" : false,
+         "gridPos" : {
+            "h" : 1,
+            "w" : 24,
+            "x" : 0,
+            "y" : 42
+         },
+         "id" : 13,
+         "panels" : [],
+         "title" : "Jobs and tasks",
+         "type" : "row"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : [
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "awaiting_signatures"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "orange",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "halted"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "red",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "in_progress"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "green",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "pending"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "blue",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               }
+            ]
+         },
+         "gridPos" : {
+            "h" : 7,
+            "w" : 8,
+            "x" : 0,
+            "y" : 43
+         },
+         "id" : 14,
+         "options" : {
+            "colorMode" : "background",
+            "graphMode" : "none",
+            "justifyMode" : "auto",
+            "orientation" : "horizontal",
+            "reduceOptions" : {
+               "calcs" : [
+                  "lastNotNull"
+               ],
+               "fields" : "",
+               "values" : false
+            },
+            "textMode" : "value_and_name"
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT\n  count(*) FILTER (WHERE state = 'pending') AS pending,\n  count(*) FILTER (WHERE state = 'in_progress') AS in_progress,\n  count(*) FILTER (WHERE halted) AS halted,\n  count(*) FILTER (WHERE awaiting_signatures) AS awaiting_signatures\nFROM jobs\nWHERE state IN ('pending', 'in_progress')\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Jobs in flight",
+         "type" : "stat"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {
+               "custom" : {
+                  "drawStyle" : "bars",
+                  "fillOpacity" : 80,
+                  "stacking" : {
+                     "group" : "A",
+                     "mode" : "normal"
+                  }
+               }
+            },
+            "overrides" : [
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "canceled"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "blue",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "errored"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "orange",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "failed"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "red",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "lost"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "purple",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "no_reboot"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "gray",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "ok"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "green",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "pickup_timed_out"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "yellow",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               },
+               {
+                  "matcher" : {
+                     "id" : "byName",
+                     "options" : "run_timed_out"
+                  },
+                  "properties" : [
+                     {
+                        "id" : "color",
+                        "value" : {
+                           "fixedColor" : "dark-yellow",
+                           "mode" : "fixed"
+                        }
+                     }
+                  ]
+               }
+            ]
+         },
+         "gridPos" : {
+            "h" : 7,
+            "w" : 16,
+            "x" : 8,
+            "y" : 43
+         },
+         "id" : 15,
+         "options" : {
+            "legend" : {
+               "displayMode" : "list",
+               "placement" : "bottom"
+            }
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "time_series",
+               "rawQuery" : true,
+               "rawSql" : "SELECT $__timeGroupAlias(t.end_time, 1h), t.state::text AS metric, count(*) AS tasks\nFROM tasks t\nWHERE $__timeFilter(t.end_time)\nGROUP BY 1, 2\nORDER BY 1\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Task outcomes",
+         "type" : "timeseries"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : []
+         },
+         "gridPos" : {
+            "h" : 9,
+            "w" : 24,
+            "x" : 0,
+            "y" : 50
+         },
+         "id" : 16,
+         "options" : {
+            "cellHeight" : "sm",
+            "showHeader" : true
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT id, name, job_type, state, created_by,\n       ok_tasks, failed_tasks, errored_tasks,\n       pickup_timedout_tasks + run_timedout_tasks AS timed_out,\n       lost_tasks, pending_tasks + pickedup_tasks AS outstanding,\n       halted, ctime\nFROM jobs\nWHERE $__timeFilter(ctime)\nORDER BY (failed_tasks + errored_tasks + pickup_timedout_tasks\n          + run_timedout_tasks + lost_tasks) > 0 DESC, ctime DESC\nLIMIT 50\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Recent jobs, problems first",
+         "type" : "table"
+      },
+      {
+         "datasource" : {
+            "type" : "grafana-postgresql-datasource",
+            "uid" : "${datasource}"
+         },
+         "fieldConfig" : {
+            "defaults" : {},
+            "overrides" : []
+         },
+         "gridPos" : {
+            "h" : 9,
+            "w" : 24,
+            "x" : 0,
+            "y" : 59
+         },
+         "id" : 17,
+         "options" : {
+            "cellHeight" : "sm",
+            "showHeader" : true
+         },
+         "targets" : [
+            {
+               "datasource" : {
+                  "type" : "grafana-postgresql-datasource",
+                  "uid" : "${datasource}"
+               },
+               "editorMode" : "code",
+               "format" : "table",
+               "rawQuery" : true,
+               "rawSql" : "SELECT t.job_id, j.name AS job, j.job_type, i.name AS instance, t.state, t.exit,\n       t.end_time, t.end_time - t.start_time AS run_time\nFROM tasks t\nJOIN jobs j ON j.id = t.job_id\nLEFT JOIN instances i ON i.id = t.instance_id\nLEFT JOIN slugs s ON s.id = i.slug_id\nWHERE t.state IN ('failed', 'errored', 'pickup_timed_out', 'run_timed_out', 'lost')\n  AND $__timeFilter(t.end_time)\n  AND (i.id IS NULL OR s.name IN ($slug))\nORDER BY t.end_time DESC\nLIMIT 100\n",
+               "refId" : "A"
+            }
+         ],
+         "title" : "Failed tasks",
+         "type" : "table"
+      }
+   ],
+   "refresh" : "1m",
+   "schemaVersion" : 39,
+   "tags" : [
+      "dangernoodle"
+   ],
+   "templating" : {
+      "list" : [
+         {
+            "current" : {},
+            "hide" : 0,
+            "label" : "Data source",
+            "name" : "datasource",
+            "query" : "grafana-postgresql-datasource",
+            "type" : "datasource"
+         },
+         {
+            "current" : {
+               "selected" : true,
+               "text" : [
+                  "All"
+               ],
+               "value" : [
+                  "$__all"
+               ]
+            },
+            "datasource" : {
+               "type" : "grafana-postgresql-datasource",
+               "uid" : "${datasource}"
+            },
+            "definition" : "SELECT name FROM slugs ORDER BY name",
+            "hide" : 0,
+            "includeAll" : true,
+            "label" : "Slug",
+            "multi" : true,
+            "name" : "slug",
+            "query" : "SELECT name FROM slugs ORDER BY name",
+            "refresh" : 1,
+            "sort" : 1,
+            "type" : "query"
+         }
+      ]
+   },
+   "time" : {
+      "from" : "now-24h",
+      "to" : "now"
+   },
+   "timezone" : "browser",
+   "title" : "DangerNoodle",
+   "uid" : "dangernoodle-overview",
+   "version" : 1
+}

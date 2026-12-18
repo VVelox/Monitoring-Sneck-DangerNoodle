@@ -35,6 +35,9 @@ Environment=DANGERNOODLE_LISTEN=https://0.0.0.0:5443?cert=/usr/local/etc/dangern
 EnvironmentFile=-/usr/local/etc/dangernoodle/mojo_dangernoodle.env
 
 # base_dir, shared with dangernoodle.service. Run as root via the "+".
+# /var/db is not there by default on Linux. Made 0755 first, as UMask
+# would leave it unreadable by the service user.
+ExecStartPre=+/bin/mkdir -p -m 0755 /var/db
 ExecStartPre=+/usr/bin/install -d -o dangernoodle -g dangernoodle -m 0750 /var/db/dangernoodle
 
 # /var/log/dangernoodle for the access log, owned by the service user and
@@ -63,7 +66,6 @@ PrivateTmp=true
 PrivateDevices=true
 ProtectSystem=strict
 ReadWritePaths=/var/db/dangernoodle
-ProtectHome=true
 ProtectControlGroups=true
 ProtectKernelModules=true
 ProtectKernelTunables=true
